@@ -475,8 +475,8 @@ class NonprofitCapacityBuildingScraper:
         Naïve 2-sentence extractor:
          - Splits on punctuation, returns up to num_sentences.
         """
-        # split on ., ! or ?
-        parts = re.split(r'(?<=[\.!?])\s+', text.strip())
+        # split on . or ! or ?
+        parts = re.split(r'(?<=[!?])\s+', text.strip())
         return ' '.join(parts[:num_sentences]).strip()
 
     def export_results_to_excel(self, results: Dict, filename: str = None):
@@ -502,7 +502,7 @@ class NonprofitCapacityBuildingScraper:
         # Helper to parse dollar string -> float
         def to_number(amount_str):
             try:
-                return float(re.sub(r'[^\d\.]', '', amount_str))
+                return float(re.sub(r'\D', '', amount_str))
             except:
                 return None
 
@@ -514,7 +514,7 @@ class NonprofitCapacityBuildingScraper:
                 amt = it.get('amount', '')
                 pricing.append({
                     'Provider': provider,
-                    'Amount ($)': amt,
+                    'Amount ($)': amt,--
                     'Amount Num': to_number(amt),
                     'Unit': it.get('unit', ''),
                     'Summary': self.summarize_text(it.get('snippet', ''))
@@ -527,7 +527,7 @@ class NonprofitCapacityBuildingScraper:
                 # if page_summary mentions any pricing term
                 if any(kw in summary for kw in self.criteria_keywords['pricing_models']):
                     # try to grab first $x from summary
-                    m = re.search(r'\$\s*\d[\d,\.]*', summary)
+                    m = re.search(r'\$\s*\d[\d,]*', summary)
                     amt = m.group(0) if m else ''
                     pricing.append({
                         'Provider': title,
@@ -613,7 +613,7 @@ class NonprofitCapacityBuildingScraper:
 
 
 if __name__ == "__main__":
-    start_url = "https://aorta.coop/for-groups"
+    start_url = "https://example.com"
     scraper = NonprofitCapacityBuildingScraper(
         start_url=start_url,
         keywords=None,
